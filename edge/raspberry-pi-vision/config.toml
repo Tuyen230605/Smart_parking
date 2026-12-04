@@ -47,3 +47,9 @@ roi = [0.5, 0.0, 0.5, 1.0]   # nửa phải khung hình = làn RA
 enabled = true
 port = 8000
 width = 960
+
+[plate]
+# Đọc biển số khi thấy vật trong làn (plate.py, RapidOCR chạy trên CPU của Pi). Tắt thì quay về biển demo.
+enabled = true
+attempts = 4                 # số frame OCR mỗi lượt, kết quả lấy theo đa số
+interval_s = 0.15            # nghỉ giữa hai lần OCR (mỗi lần OCR ~0,2 s trên Pi 5)

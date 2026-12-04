@@ -12,7 +12,14 @@ sudo apt-get install -y python3-picamera2 python3-opencv python3-venv >/dev/null
 echo "→ venv $VENV"
 [ -d "$VENV" ] || python3 -m venv --system-site-packages "$VENV"
 "$VENV/bin/pip" install -q -r "$HERE/requirements.txt"
-(cd "$HERE" && "$VENV/bin/python" -m unittest -q test_presence)
+(cd "$HERE" && "$VENV/bin/python" -m unittest -q test_presence test_plate)
+
+echo "→ tải model đọc biển số (lần đầu vài chục MB)"
+if (cd "$HERE" && "$VENV/bin/python" -c "from plate import PlateReader; assert PlateReader().available") >/dev/null 2>&1; then
+  echo "  ✓ sẵn sàng đọc biển số"
+else
+  echo "⚠ Chưa đọc được biển số (thiếu rapidocr hoặc chưa tải được model) — Pi vẫn chạy, dùng biển demo"
+fi
 
 [ -f "$HERE/config.local.toml" ] || echo "⚠ Chưa có config.local.toml — chạy infra/aws/copy-pi-certs.sh từ laptop"
 [ -f /etc/parking/certs/pi-01.private.key ] || echo "⚠ Chưa có cert trong /etc/parking/certs"

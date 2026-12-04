@@ -8,9 +8,9 @@
 
 ## UC-01. Xe vào
 
-1. Đưa tay hoặc xe mô hình vào làn vào trước camera. Pi gửi tin "có xe ở làn vào".
-2. Đám mây cấp biển số demo (ví dụ 11111) và tạo phiên "Chờ cho vào".
-3. Trang Phiên đỗ hiện thẻ "Chờ cho vào – 11111". Trang camera trên Pi hiện "Chờ cho vào: 11111".
+1. Giơ biển số in (ví dụ 30A-123.45) vào làn vào trước camera. Pi đọc biển rồi gửi tin "có xe ở làn vào" kèm biển số.
+2. Đám mây tạo phiên "Chờ cho vào" với biển đó. Nếu chỉ đưa tay hoặc Pi không đọc được, đám mây cấp biển số demo (ví dụ 11111).
+3. Trang Phiên đỗ hiện thẻ "Chờ cho vào – 30A-123.45". Trang camera trên Pi hiện "Chờ cho vào: 30A-123.45".
 4. Nhân viên bấm *Cho vào*. Servo quay trái, 5 giây sau tự về giữa. Xe vào danh sách xe trong bãi.
 5. Kiosk hiện mã QR và bản đồ đường đi tới ô trống gần nhất.
 
@@ -38,7 +38,7 @@ Gợi ý không giữ chỗ. Xe khác vẫn có thể đỗ vào ô đó.
 
 ## UC-05. Xe ra và tính tiền
 
-1. Đưa tay vào làn ra. Đám mây chọn xe có số lớn nhất đang đỗ, tính tiền và tạo trạng thái "Chờ cho ra".
+1. Giơ biển số của xe vào làn ra. Pi đọc biển và tìm xe đó trong bãi. Không đọc được thì đám mây chọn xe có số lớn nhất đang đỗ. Đám mây tính tiền và tạo trạng thái "Chờ cho ra".
 2. Trang Phiên đỗ hiện số tiền. Cần chưa mở.
 3. Miễn phí: nhân viên bấm *Cho ra*. Có phí: thu tiền mặt rồi bấm *Đã thu … cho ra*, hoặc bấm *Miễn phí* và ghi lý do.
 4. Servo quay phải. Phiên đóng, xe rời danh sách.

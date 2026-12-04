@@ -60,9 +60,14 @@ camera thấy xe ở làn ra   -> EXIT_REQUESTED (chờ cho ra), chốt số ti�
 
 Xe nằm trong danh sách xe trong bãi khi phiên ở trạng thái `PARKED` hoặc `EXIT_REQUESTED`. Danh sách này hiện ở trang Tổng quan và trên trang camera của Pi. Danh sách chỉ đổi khi nhân viên bấm.
 
-## Biển số demo
+## Biển số
 
-Camera chỉ biết có xe hay không, không đọc biển số. Vì vậy đám mây tự cấp biển số demo:
+Khi camera thấy có vật trong làn, Pi đọc biển số trên 4 khung hình liên tiếp bằng RapidOCR (chạy ngay trên Pi, ảnh không gửi lên mạng), lấy kết quả xuất hiện nhiều nhất và gửi kèm độ tin cậy. Chi tiết ở [edge/raspberry-pi-vision/README.md](../edge/raspberry-pi-vision/README.md).
+
+- Làn vào: đám mây dùng biển đọc được nếu độ tin cậy từ 0,85 trở lên.
+- Làn ra: Pi so biển đọc được với danh sách xe trong bãi (cho sai 1 ký tự). Khớp thì gửi biển của xe đó.
+
+Đọc không được (chỉ đưa tay, biển mờ, độ tin cậy thấp, hoặc ở làn ra không khớp xe nào) thì đám mây dùng biển số demo như cũ:
 
 - Xe vào nhận số nhỏ nhất chưa dùng: 11111, 22222, 33333, ... Từ xe thứ 10 thì lặp 3 lần, ví dụ 101010.
 - Xe ra là xe có số lớn nhất đang đỗ.
@@ -98,7 +103,7 @@ Cần ra không tự mở, kể cả khi miễn phí. Nhân viên thu tiền m�
 
 ## Giới hạn
 
-- Camera không đọc biển số; xe ra luôn là xe số lớn nhất.
+- Pi chỉ đọc tốt biển in rõ, giơ thẳng trước camera. Đọc không được thì quay về biển số demo, xe ra là xe số lớn nhất.
 - 18 ô dùng nút nhấn, chưa phải cảm biến thật.
 - Không có cảm biến xe qua cổng nên mọi lượt vào, ra đều cần nhân viên bấm.
 - SES đang ở chế độ thử, chỉ gửi được tới email đã xác minh.

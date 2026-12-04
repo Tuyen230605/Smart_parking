@@ -1,2 +1,5 @@
 # Trên Pi: picamera2 và opencv cài bằng apt; venv tạo với --system-site-packages để dùng chung numpy của apt.
 paho-mqtt>=2.0
+# Đọc biển số: rapidocr 3.x chạy được trên Python 3.13 (Pi OS Trixie); model tải về lần chạy đầu (cần internet).
+rapidocr>=3.0
+onnxruntime>=1.20
