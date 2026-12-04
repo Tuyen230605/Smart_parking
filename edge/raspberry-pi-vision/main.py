@@ -65,8 +65,6 @@ def annotate(frame, lanes, seen, trackers, lot, last_event):
 def main():
     args = parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    # RapidOCR in cảnh báo mỗi khi ảnh không có chữ (phần lớn thời gian) → chỉ giữ lỗi thật.
-    logging.getLogger("RapidOCR").setLevel(logging.ERROR)
     cfg = load_config(args.config)
     if args.source:
         cfg["camera"]["source"] = args.source
@@ -154,8 +152,9 @@ def main():
         preview = PreviewServer(cfg["preview"]["port"], actions={"/cars": lambda _q: cars_view(), "/trigger": trigger})
         log.info("Preview: http://<ip-pi>:%s", cfg["preview"]["port"])
 
+    scanner = threading.Thread(target=scan_lanes, daemon=True)
     if reader.available:
-        threading.Thread(target=scan_lanes, daemon=True).start()
+        scanner.start()
 
     def stop(*_):
         nonlocal running
@@ -212,6 +211,9 @@ def main():
                 break
             time.sleep(max(0.0, frame_interval - (time.monotonic() - started)))
     finally:
+        running = False
+        if scanner.is_alive():
+            scanner.join(timeout=3)   # để OCR dở dang chạy xong, tránh onnxruntime bị cắt ngang khi thoát
         camera.close()
         publisher.close()
 

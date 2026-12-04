@@ -136,6 +136,9 @@ class PlateReader:
             log.warning("Chưa cài rapidocr: không đọc biển số, đám mây sẽ cấp biển demo")
             return
         self.engine = RapidOCR(params={"Det.limit_side_len": self.DET_SIDE, "Det.limit_type": "max"})
+        # RapidOCR cảnh báo mỗi khi ảnh không có chữ (phần lớn thời gian, vì đọc liên tục) → chỉ giữ lỗi thật.
+        # Logger của nó tự đặt mức khi import, nên phải chỉnh sau khi tạo engine.
+        logging.getLogger("RapidOCR").setLevel(logging.ERROR)
 
     @property
     def available(self):
