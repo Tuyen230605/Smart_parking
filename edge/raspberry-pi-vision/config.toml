@@ -28,15 +28,6 @@ cert = "/etc/parking/certs/pi-01.cert.pem"
 key = "/etc/parking/certs/pi-01.private.key"
 status_interval_s = 30
 
-[presence]
-# Phát hiện tay/xe mô hình trong khung làn bằng cách so với ảnh nền trống (presence.py).
-diff_threshold = 30          # độ lệch xám 0–255 để coi một điểm ảnh là "khác nền"
-min_ratio = 0.08             # ≥ 8% diện tích khung khác nền → có vật. Tay nhỏ trong khung lớn thì giảm xuống
-stable_frames = 3            # số frame liên tiếp thấy vật trước khi báo (chống nhiễu)
-clear_frames = 8             # số frame liên tiếp trống để nhận lượt mới
-cooldown_s = 3.0             # tối thiểu giữa hai lượt cùng làn
-absorb_after_s = 15.0        # vật nằm yên lâu hơn → nhập vào nền, làn không bị kẹt
-
 [lanes.ENTRY]
 roi = [0.0, 0.0, 0.5, 1.0]   # nửa trái khung hình = làn VÀO
 
@@ -49,7 +40,9 @@ port = 8000
 width = 960
 
 [plate]
-# Đọc biển số khi thấy vật trong làn (plate.py, RapidOCR chạy trên CPU của Pi). Tắt thì quay về biển demo.
-enabled = true
-attempts = 4                 # số frame OCR mỗi lượt, kết quả lấy theo đa số
-interval_s = 0.15            # nghỉ giữa hai lần OCR (mỗi lần OCR ~0,2 s trên Pi 5)
+# Pi đọc biển liên tục ở từng làn (plate.py, RapidOCR trên CPU, ~0,2 s/lần/làn) và chỉ báo xe khi xác nhận được biển.
+min_score = 0.85             # độ tin cậy tối thiểu (đám mây cũng chỉ nhận biển ≥ 0,85)
+window = 3                   # xét bao nhiêu lần đọc gần nhất của một làn
+need = 2                     # biển phải trùng ít nhất chừng này lần trong cửa sổ trên
+clear_reads = 4              # số lần đọc trống liên tiếp để làn nhận lại biển (kể cả cùng biển)
+pause_s = 0.05               # nghỉ giữa hai vòng đọc (nhường CPU cho camera và trang xem trước)

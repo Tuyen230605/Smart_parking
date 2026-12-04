@@ -62,15 +62,13 @@ Xe nằm trong danh sách xe trong bãi khi phiên ở trạng thái `PARKED` ho
 
 ## Biển số
 
-Khi camera thấy có vật trong làn, Pi đọc biển số trên 4 khung hình liên tiếp bằng RapidOCR (chạy ngay trên Pi, ảnh không gửi lên mạng), lấy kết quả xuất hiện nhiều nhất và gửi kèm độ tin cậy. Chi tiết ở [edge/raspberry-pi-vision/README.md](../edge/raspberry-pi-vision/README.md).
+Pi đọc biển số liên tục ở cả hai làn bằng RapidOCR (chạy ngay trên Pi, ảnh không gửi lên mạng). Một biển chỉ được báo khi đọc trùng ít nhất 2 trong 3 lần gần nhất với độ tin cậy từ 0,85 trở lên. Không đọc được biển thì Pi không báo gì. Chi tiết ở [edge/raspberry-pi-vision/README.md](../edge/raspberry-pi-vision/README.md).
 
-- Làn vào: đám mây dùng biển đọc được nếu độ tin cậy từ 0,85 trở lên.
-- Làn ra: Pi so biển đọc được với danh sách xe trong bãi (cho sai 1 ký tự). Khớp thì gửi biển của xe đó.
+- Làn vào: biển đã trong bãi hoặc đang chờ vào thì Pi bỏ qua; biển mới thì gửi lên, đám mây tạo phiên "Chờ cho vào".
+- Làn ra: Pi so biển đọc được với danh sách xe trong bãi (cho sai 1 ký tự). Khớp thì gửi biển của xe đó, không khớp thì bỏ qua.
+- Camera không đọc được (thiếu sáng, biển mờ): nhập biển tay trên trang camera của Pi, tin gửi đi giống hệt camera.
 
-Đọc không được (chỉ đưa tay, biển mờ, độ tin cậy thấp, hoặc ở làn ra không khớp xe nào) thì đám mây dùng biển số demo như cũ:
-
-- Xe vào nhận số nhỏ nhất chưa dùng: 11111, 22222, 33333, ... Từ xe thứ 10 thì lặp 3 lần, ví dụ 101010.
-- Xe ra là xe có số lớn nhất đang đỗ.
+Đám mây vẫn giữ đường dự phòng cũ: tin không có biển (hoặc độ tin cậy dưới 0,85) ở làn vào được cấp biển số demo 11111, 22222, ...; ở làn ra thì chọn xe số lớn nhất. Pi hiện tại không gửi loại tin này nữa.
 
 ## Ô đỗ và chỉ đường
 
@@ -86,7 +84,7 @@ Nếu bo mạch 18 nút mất kết nối quá 90 giây, mọi ô thành "không
 - Khách có thể nhập email để nhận hướng dẫn. Mỗi phiên chỉ gửi một email.
 - Khách có thể tích "Ghi nhớ email cho biển số xe này". Lần sau xe đó được cho vào, hệ thống tự gửi email, không cần quét QR. Mỗi email tự gửi có link hủy. Trang QR cũng có nút bỏ liên kết.
 
-Lưu ý khi demo: biển số demo được dùng lại cho xe sau. Nếu đã ghi nhớ email cho 11111 thì xe sau nhận số 11111 cũng được gửi email. Bỏ liên kết sau khi thử.
+Lưu ý khi demo: email ghi nhớ gắn với biển số. Dùng lại cùng một biển in cho lần thử sau thì lần đó cũng được gửi email. Bỏ liên kết sau khi thử.
 
 ## Tính tiền
 
@@ -103,7 +101,7 @@ Cần ra không tự mở, kể cả khi miễn phí. Nhân viên thu tiền m�
 
 ## Giới hạn
 
-- Pi chỉ đọc tốt biển in rõ, giơ thẳng trước camera. Đọc không được thì quay về biển số demo, xe ra là xe số lớn nhất.
+- Pi chỉ đọc tốt biển in rõ, đủ sáng, giơ thẳng trước camera. Đọc không được thì nhân viên nhập biển tay trên trang camera.
 - 18 ô dùng nút nhấn, chưa phải cảm biến thật.
 - Không có cảm biến xe qua cổng nên mọi lượt vào, ra đều cần nhân viên bấm.
 - SES đang ở chế độ thử, chỉ gửi được tới email đã xác minh.

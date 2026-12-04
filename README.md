@@ -4,10 +4,10 @@
 
 ## Hệ thống làm gì
 
-1. Camera trên Raspberry Pi thấy có xe ở làn vào. Trang quản trị hiện "Chờ cho vào" kèm biển số demo (11111, 22222, ...).
+1. Camera trên Raspberry Pi đọc được biển số ở làn vào. Trang quản trị hiện "Chờ cho vào" kèm biển số đó.
 2. Nhân viên bấm *Cho vào*. Cần chắn (ESP32-S3 + servo) quay sang trái rồi tự đóng.
 3. Màn hình ở cổng hiện mã QR. Khách quét để xem ô trống gần nhất và đường đi trên bản đồ, có thể nhận hướng dẫn qua email.
-4. Camera thấy xe ở làn ra. Hệ thống tính tiền theo thời gian đỗ.
+4. Camera đọc được biển của một xe đang đỗ ở làn ra. Hệ thống tính tiền theo thời gian đỗ.
 5. Nhân viên thu tiền, bấm *Cho ra*. Cần quay sang phải, xe rời danh sách.
 
 18 nút nhấn trên sa bàn (nối vào một ESP32) giả lập cảm biến có xe ở từng ô, dùng để biết ô nào còn trống.

@@ -9,12 +9,12 @@
 ## UC-01. Xe vào
 
 1. Giơ biển số in (ví dụ 30A-123.45) vào làn vào trước camera. Pi đọc biển rồi gửi tin "có xe ở làn vào" kèm biển số.
-2. Đám mây tạo phiên "Chờ cho vào" với biển đó. Nếu chỉ đưa tay hoặc Pi không đọc được, đám mây cấp biển số demo (ví dụ 11111).
+2. Đám mây tạo phiên "Chờ cho vào" với biển đó. Pi không đọc được biển thì không báo gì; nhân viên có thể nhập biển tay trên trang camera.
 3. Trang Phiên đỗ hiện thẻ "Chờ cho vào – 30A-123.45". Trang camera trên Pi hiện "Chờ cho vào: 30A-123.45".
 4. Nhân viên bấm *Cho vào*. Servo quay trái, 5 giây sau tự về giữa. Xe vào danh sách xe trong bãi.
 5. Kiosk hiện mã QR và bản đồ đường đi tới ô trống gần nhất.
 
-Nếu camera báo nhầm, nhân viên bấm *Không cho vào*. Số biển đó sẽ được dùng lại cho xe sau.
+Nếu camera đọc sai biển, nhân viên bấm *Không cho vào* rồi giơ lại biển hoặc nhập biển tay.
 
 ## UC-02. Khách xem đường và nhận email
 

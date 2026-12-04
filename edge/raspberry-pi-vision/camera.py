@@ -74,7 +74,7 @@ class StillImage:
 
 
 class NoCamera:
-    """Không mở được camera (chưa cắm, cáp hỏng): dịch vụ vẫn chạy để demo bằng nút Thử xe VÀO/RA."""
+    """Không mở được camera (chưa cắm, cáp hỏng): dịch vụ vẫn chạy để nhập biển tay trên trang camera."""
 
     def read(self):
         return None
@@ -95,3 +95,16 @@ def open_camera(cfg):
     if Path(source).suffix.lower() in IMAGE_SUFFIXES:
         return StillImage(source)
     return CvSource(source)
+
+
+def crop(frame, roi):
+    """Cắt khung hình theo vùng tỉ lệ [x, y, rộng, cao] (giá trị 0–1)."""
+    h, w = frame.shape[:2]
+    x, y, rw, rh = roi
+    return frame[int(y * h):int((y + rh) * h), int(x * w):int((x + rw) * w)]
+
+
+def roi_to_pixels(roi, width, height):
+    """Đổi vùng tỉ lệ sang hai góc theo điểm ảnh, dùng để vẽ khung làn."""
+    x, y, rw, rh = roi
+    return (int(x * width), int(y * height)), (int((x + rw) * width), int((y + rh) * height))

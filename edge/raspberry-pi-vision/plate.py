@@ -1,4 +1,4 @@
-"""Đọc biển số ô tô trong khung làn: OCR (RapidOCR) → chuẩn hóa theo mẫu biển VN → bầu chọn qua nhiều frame.
+"""Đọc biển số ô tô trong khung làn: OCR (RapidOCR) → chuẩn hóa theo mẫu biển VN → xác nhận qua nhiều lần đọc.
 
 Biển ô tô VN: 2 số tỉnh + seri 1–2 chữ + 4–5 số, ví dụ 30A-123.45, 51K-1234, 30LD-123.45.
 OCR hay nhầm các ký tự giống nhau (0/D, 8/B, 5/S…), nên sửa theo vị trí: chỗ phải là số thì đổi chữ → số,
@@ -8,7 +8,7 @@ chỗ seri thì đổi số → chữ. Kết quả nào phải sửa ít ký t�
 """
 import logging
 import re
-from collections import defaultdict
+from collections import deque
 
 import numpy as np
 
@@ -65,22 +65,35 @@ def normalize_plate(raw):
     return best[3] if best else None
 
 
-def vote(readings):
-    """Gộp các lần đọc [(biển|None, điểm)] → (biển, độ tin cậy).
+class PlateTracker:
+    """Theo dõi các lần đọc của MỘT làn; xác nhận một biển khi nó lặp lại đủ nhiều lần gần đây.
 
-    Biển xuất hiện nhiều nhất thắng; độ tin cậy = điểm OCR trung bình × tỉ lệ số lần đọc đồng ý,
-    nên đọc lệch nhau giữa các frame thì độ tin cậy giảm (đám mây chỉ dùng biển khi ≥ 0,85).
+    Báo mỗi biển đúng một lần. Muốn báo lại (cùng biển hay biển khác) thì làn phải trống `clear_reads`
+    lần đọc liên tiếp, hoặc một biển khác được xác nhận.
     """
-    groups = defaultdict(list)
-    for plate, score in readings:
-        if plate:
-            groups[plate_key(plate)].append((plate, score))
-    total = sum(len(g) for g in groups.values())
-    if not total:
-        return None, 0.0
-    group = max(groups.values(), key=lambda g: (len(g), sum(s for _, s in g)))
-    confidence = float(np.mean([s for _, s in group])) * len(group) / total
-    return group[0][0], round(confidence, 3)
+
+    def __init__(self, window=3, need=2, min_score=0.85, clear_reads=4):
+        self.history = deque(maxlen=window)
+        self.need, self.min_score, self.clear_reads = need, min_score, clear_reads
+        self.reported = None   # khóa biển đã báo, chờ làn trống
+        self.empty = 0
+
+    def update(self, plate, score):
+        """Đưa một lần đọc vào; trả (biển, độ tin cậy) khi xác nhận biển mới, còn lại None."""
+        self.history.append((plate, score))
+        if not plate:
+            self.empty += 1
+            if self.empty >= self.clear_reads:
+                self.reported = None
+            return None
+        self.empty = 0
+        key = plate_key(plate)
+        same = [(p, s) for p, s in self.history if p and plate_key(p) == key]
+        confidence = round(float(np.mean([s for _, s in same])), 3)
+        if len(same) < self.need or confidence < self.min_score or key == self.reported:
+            return None
+        self.reported = key
+        return plate, confidence
 
 
 def _distance(a, b):

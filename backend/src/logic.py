@@ -52,8 +52,8 @@ def _identity_fields(plate_text, confidence, at):
 def handle_vehicle_detected(msg):
     """Camera chỉ báo "có xe" ở làn; mọi lượt vào/ra đều chờ quản trị bấm cho phép trên trang Phiên đỗ.
 
-    Pi demo không đọc biển: plate_text rỗng → backend tự đánh biển demo (11111, 22222…) khi vào,
-    và chọn xe có số lớn nhất đang trong bãi khi ra.
+    Pi chỉ báo khi đọc được biển (độ tin cậy ≥ 0,85). Dự phòng cho tin không có biển (thiết bị giả lập, Pi bản cũ):
+    vào thì đánh biển demo (11111, 22222…), ra thì chọn xe có số lớn nhất đang trong bãi.
     """
     event_id = msg["event_id"]
     if core.already_processed(event_id):

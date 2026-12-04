@@ -1,7 +1,7 @@
-"""python -m unittest test_plate  (không cần cài rapidocr: chỉ thử phần chuẩn hóa, bầu chọn, so khớp)"""
+"""python -m unittest test_plate  (không cần cài rapidocr: chỉ thử phần chuẩn hóa, xác nhận biển, so khớp)"""
 import unittest
 
-from plate import match_in_lot, normalize_plate, vote
+from plate import PlateTracker, match_in_lot, normalize_plate
 
 
 class NormalizeTest(unittest.TestCase):
@@ -23,17 +23,34 @@ class NormalizeTest(unittest.TestCase):
             self.assertIsNone(normalize_plate(raw), raw)
 
 
-class VoteTest(unittest.TestCase):
-    def test_majority_wins_and_disagreement_lowers_confidence(self):
-        plate, conf = vote([("30A-123.45", 0.96), ("30A-123.45", 0.94), ("30A-128.45", 0.9), (None, 0.0)])
-        self.assertEqual(plate, "30A-123.45")
-        self.assertAlmostEqual(conf, 0.95 * 2 / 3, places=3)
+class PlateTrackerTest(unittest.TestCase):
+    def test_reports_once_after_two_matching_reads(self):
+        t = PlateTracker()
+        self.assertIsNone(t.update("30A-123.45", 0.95))
+        self.assertEqual(t.update("30A-123.45", 0.91), ("30A-123.45", 0.93))
+        self.assertIsNone(t.update("30A-123.45", 0.93))  # vẫn biển đó trong làn: không báo lại
 
-    def test_all_agree_keeps_ocr_score(self):
-        self.assertEqual(vote([("51K-1234", 0.9), ("51K-1234", 0.94)]), ("51K-1234", 0.92))
+    def test_low_score_or_disagreement_does_not_report(self):
+        t = PlateTracker()
+        self.assertIsNone(t.update("30A-123.45", 0.7))
+        self.assertIsNone(t.update("30A-123.45", 0.75))
+        t = PlateTracker()
+        self.assertIsNone(t.update("30A-123.45", 0.95))
+        self.assertIsNone(t.update("30A-128.45", 0.95))
 
-    def test_nothing_read(self):
-        self.assertEqual(vote([(None, 0.0), (None, 0.0)]), (None, 0.0))
+    def test_same_plate_again_after_lane_clears(self):
+        t = PlateTracker(clear_reads=2)
+        t.update("51K-1234", 0.9)
+        self.assertIsNotNone(t.update("51K-1234", 0.9))
+        t.update(None, 0.0)
+        t.update(None, 0.0)
+        t.update("51K-1234", 0.9)
+        self.assertIsNotNone(t.update("51K-1234", 0.9))
+
+    def test_nothing_read_never_reports(self):
+        t = PlateTracker()
+        for _ in range(5):
+            self.assertIsNone(t.update(None, 0.0))
 
 
 class MatchInLotTest(unittest.TestCase):

@@ -1,4 +1,4 @@
-"""Trang xem camera trong LAN: MJPEG có vẽ ROI, danh sách xe trong bãi, nút thử xe vào/ra."""
+"""Trang xem camera trong LAN: MJPEG có vẽ ROI và biển đang đọc, danh sách xe trong bãi, ô nhập biển tay."""
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -10,18 +10,18 @@ PAGE = """<!doctype html><meta charset="utf-8"><title>pi-01 preview</title>
 <style>body{font-family:sans-serif;margin:16px;background:#111;color:#eee}img{max-width:100%;cursor:crosshair}
 button{font-size:15px;margin:4px 6px 4px 0;padding:6px 12px;cursor:pointer}#cars{font-size:18px;color:#ff6}</style>
 <h3>pi-01 camera</h3>
-<p>Đưa tay vào khung <b>ENTRY</b> = xe vào, khung <b>EXIT</b> = xe ra. Click vào ảnh để xem tọa độ ROI (0–1).
+<p>Giơ biển số thẳng vào khung <b>ENTRY</b> = xe vào, khung <b>EXIT</b> = xe ra; giữ yên ~2 giây đến khi khung chuyển xanh lá.
+Click vào ảnh để xem tọa độ ROI (0–1).
 <a href="/snapshot.jpg" style="color:#8cf">Ảnh gốc</a></p>
 <p>Xe trong bãi: <span id="cars">…</span><br>Chờ cho vào: <span id="pin">–</span> · Chờ cho ra: <span id="pout">–</span>
 <br><small>Danh sách lấy từ trang Phiên đỗ trên web; chỉ đổi sau khi quản trị bấm Cho vào / Cho ra.</small></p>
-<p><button onclick="act('/trigger?lane=ENTRY')">Thử xe VÀO</button><button onclick="act('/trigger?lane=EXIT')">Thử xe RA</button>
-<button onclick="act('/background')">Chụp lại nền</button>
-</p>
+<p>Camera không đọc được? Nhập biển tay: <input id="pl" placeholder="30A-123.45" size="12">
+<button onclick="act('ENTRY')">Xe VÀO</button><button onclick="act('EXIT')">Xe RA</button></p>
 <img id="v" src="/stream"><pre id="o"></pre>
 <script>
 const fmt = a => (a && a.length) ? a.join(", ") : "–";
 const show = d => { cars.textContent = (d.in_lot && d.in_lot.length) ? d.in_lot.join(", ") : "trống"; pin.textContent = fmt(d.pending_entry); pout.textContent = fmt(d.pending_exit); if (d.message) o.textContent = d.message + "\\n" + o.textContent; };
-const act = async p => show(await fetch(p, {method: "POST"}).then(r => r.json()));
+const act = async lane => show(await fetch(`/trigger?lane=${lane}&plate=${encodeURIComponent(pl.value)}`, {method: "POST"}).then(r => r.json()));
 const poll = async () => { try { show(await fetch("/cars").then(r => r.json())); } catch (e) {} };
 poll(); setInterval(poll, 2000);
 v.onclick = async e => {

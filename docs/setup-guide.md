@@ -123,7 +123,7 @@ ssh oi@<ip-pi> 'journalctl -u pi-vision -n 20'   # phải thấy "Đã kết n�
 
 ### 5.3 Chỉnh camera
 
-Mở trang camera `http://<ip-pi>:8000` trên laptop. Nửa trái khung hình là làn vào, nửa phải là làn ra. Đưa tay vào một làn thì khung làn đổi màu và hệ thống tạo một lượt xe. Cách chỉnh vùng làn và độ nhạy xem ở [README của Pi](../edge/raspberry-pi-vision/README.md).
+Mở trang camera `http://<ip-pi>:8000` trên laptop. Nửa trái khung hình là làn vào, nửa phải là làn ra. Giơ biển số in vào một làn thì khung làn hiện biển đọc được; khi chuyển xanh lá là hệ thống đã tạo một lượt xe. Cách chỉnh vùng làn và ngưỡng đọc biển xem ở [README của Pi](../edge/raspberry-pi-vision/README.md).
 
 ## 6. Hai bo mạch ESP32
 
@@ -163,11 +163,11 @@ Chương trình giả lập dùng đúng chứng chỉ và định dạng tin nh
 Trước khi bắt đầu, mở `/admin`, thẻ Tổng quan: `pi-01`, `gate-01`, `slots-01` phải ONLINE.
 
 1. Màn hình A mở `/kiosk`. Màn hình B mở `/admin/sessions`.
-2. Đưa tay vào nửa trái khung camera (hoặc bấm *Thử xe VÀO* trên trang camera). Trang Phiên đỗ hiện "Chờ cho vào – 11111".
+2. Giơ biển số in (ví dụ 30A-123.45) vào nửa trái khung camera, giữ yên khoảng 2 giây (hoặc nhập biển tay rồi bấm *Xe VÀO* trên trang camera). Trang Phiên đỗ hiện "Chờ cho vào – 30A-123.45".
 3. Bấm *Cho vào*. Servo quay trái rồi về giữa sau 5 giây. Xe vào danh sách trong bãi. Kiosk hiện mã QR.
 4. Quét QR bằng điện thoại, chạm chọn một ô trống (thử một ô tầng 2 để thấy đường lên dốc). Nhập email đã xác minh, có thể tích "Ghi nhớ email cho biển số". Kiểm tra hộp thư.
 5. Bấm nút của ô vừa đỗ trên sa bàn. Sơ đồ `/` đổi ô đó sang "Có xe".
-6. Đưa tay vào nửa phải khung camera (hoặc bấm *Thử xe RA*). Trang Phiên đỗ hiện "Chờ cho ra" và số tiền. Dưới 15 phút thì bấm *Cho ra*; nếu có phí thì bấm *Đã thu … cho ra*. Servo quay phải, xe rời danh sách.
+6. Giơ cùng biển số đó vào nửa phải khung camera (hoặc nhập biển tay rồi bấm *Xe RA*). Trang Phiên đỗ hiện "Chờ cho ra" và số tiền. Dưới 15 phút thì bấm *Cho ra*; nếu có phí thì bấm *Đã thu … cho ra*. Servo quay phải, xe rời danh sách.
 
 Muốn thấy tiền ngay mà không phải chờ 15 phút: vào Bảng giá, đặt thời gian miễn phí bằng 0, demo xong thì đặt lại 15.
 
